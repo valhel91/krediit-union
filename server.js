@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const fs = require('fs');
+const path = require('path');
 
 const app = express();
 const port = 3000;
@@ -15,8 +16,10 @@ app.use(cors({
 
 app.use(express.json());
 
-// Read the private key from the specified file
-const privateKey = fs.readFileSync('/Users/helenvaljataga/Documents/GitHub/krediit-union/krediit-union/private_key.pem', 'utf8');
+// The signing key never goes in git (see .gitignore and README).
+// Override the location with GLIA_PRIVATE_KEY_PATH if it lives elsewhere.
+const keyPath = process.env.GLIA_PRIVATE_KEY_PATH || path.join(__dirname, 'private_key.pem');
+const privateKey = fs.readFileSync(keyPath, 'utf8');
 
 app.post('/generate-token', (req, res) => {
   const { username, password } = req.body;
